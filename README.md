@@ -1,13 +1,13 @@
 # Codex++ Script Market
 
-Codex++ 用户脚本市场静态清单仓库。
+Codex++ user script market static manifest repository.
 
-## 清单
+## Manifest
 
-Codex++ 默认读取：
+Codex++ reads by default:
 
 ```text
 https://raw.githubusercontent.com/BigPizzaV3/CodexPlusPlusScriptMarket/main/index.json
 ```
 
-脚本文件放在 `scripts/` 目录，`index.json` 记录脚本元数据、raw 下载地址和 SHA-256。
+Script files are placed in the `scripts/` directory, and `index.json` records script metadata, raw download URLs, and SHA-256.

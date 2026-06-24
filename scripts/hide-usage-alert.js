@@ -18,13 +18,13 @@
   };
 
   const quotaBannerRe =
-    /(你的\s*Codex\s*消息限额已用尽|Codex\s*消息限额已用尽|message\s+limit|usage\s+limit|you['’]?re\s+out\s+of\s+Codex\s+messages|out\s+of\s+Codex\s+messages|你的\s*Codex\s*已用完|你的\s*Codex\s*消息\s*额度|你的\s*速率限制|速率限制\s*(?:将于|重置))/i;
+    /(your\s*Codex\s*message\s*limit\s*reached|Codex\s*message\s*limit\s*reached|message\s+limit|usage\s+limit|you['']?re\s+out\s+of\s+Codex\s+messages|out\s+of\s+Codex\s+messages|your\s*Codex\s*has\s*run\s*out|your\s*Codex\s*message\s*quota|your\s*rate\s*limit|rate\s*limit\s*(?:will|reset))/i;
   const quotaResetRe =
-    /(额度将于|继续使用\s*Codex|升级至\s*Plus|quota\s+will\s+reset|limit\s+will\s+reset|rate\s+limit\s+resets|resets?\s+on|continue\s+using\s+Codex|start\s+your\s+free\s+trial\s+of\s+Plus|upgrade\s+to\s+plus|速率限制|将于\s*\d|重置)/i;
+    /(quota\s+will|continue\s+using\s*Codex|upgrade\s+to\s*Plus|quota\s+will\s+reset|limit\s+will\s+reset|rate\s+limit\s+resets|resets?\s+on|continue\s+using\s+Codex|start\s+your\s+free\s+trial\s+of\s+Plus|upgrade\s+to\s+plus|rate\s*limit|will\s*\d|reset)/i;
   const usageCardRe =
-    /(剩余\s*\d+%\s*使用量|重置频率|下次重置时间|remaining\s+\d+%\s+usage|usage\s+remaining|reset\s+frequency|next\s+reset)/i;
+    /(remaining\s+\d+%\s+usage|reset\s+frequency|next\s+reset\s+time|remaining\s+\d+%\s+usage|usage\s+remaining|reset\s+frequency|next\s+reset)/i;
   const actionTextRe =
-    /(升级|Plus|upgrade|pricing|plan|重置|reset|限额|limit|quota)/i;
+    /(upgrade|Plus|upgrade|pricing|plan|reset|reset|limit|limit|quota)/i;
 
   function normalizeText(value) {
     return String(value || "").replace(/\s+/g, " ").trim();
@@ -98,7 +98,7 @@
     const text = candidateText(node);
     if (text.length < 20 || text.length > 260) return false;
     if (!usageCardRe.test(text)) return false;
-    if (!/剩余\s*\d+%\s*使用量|remaining\s+\d+%\s+usage|usage\s+remaining/i.test(text)) return false;
+    if (!/remaining\s+\d+%\s+usage|remaining\s+\d+%\s+usage|usage\s+remaining/i.test(text)) return false;
 
     return hasAction(node, text);
   }

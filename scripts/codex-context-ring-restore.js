@@ -12,7 +12,7 @@ author: win9zhx
   const FALLBACK_ATTR = "data-codex-context-ring-restore";
   const PANEL_VERSION = "context-ring-restore-3";
   const CACHE_TTL_MS = 1500;
-  const CAPTURE_TEXT_HINT_RE = /context|token|tokens|usage|window|budget|remaining|compress this conversation|压缩此对话的上下文|上下文|令牌|使用|窗口/i;
+  const CAPTURE_TEXT_HINT_RE = /context|token|tokens|usage|window|budget|remaining|compress this conversation|compress this conversation context|context|tokens|usage|window/i;
   const MAX_CAPTURE_TEXT_LENGTH = 800000;
 
   let cachedContextUsage = { at: 0, value: null };
@@ -37,7 +37,7 @@ author: win9zhx
     if (!(node.matches(".h-token-button-composer") || node.querySelector(".h-token-button-composer"))) return false;
     if (node.querySelector("[data-codex-intelligence-trigger]")) return false;
     const label = [node.getAttribute("aria-label") || "", node.getAttribute("title") || ""].join(" ");
-    if (/隐藏边栏|显示边栏|hide sidebar|show sidebar/i.test(label)) return false;
+    if (/hide sidebar|show sidebar/i.test(label)) return false;
     return true;
   }
 
@@ -120,7 +120,7 @@ author: win9zhx
 
   function looksLikeContextRing(node) {
     if (!(node instanceof Element)) return false;
-    if (node.closest("button[type='submit'], button[aria-label*='send' i], button[aria-label*='发送'], [data-testid*='send' i]")) return false;
+    if (node.closest("button[type='submit'], button[aria-label*='send' i], button[aria-label*='send'], [data-testid*='send' i]")) return false;
     const visual = node.matches(".size-token-button-composer, [class*='size-token-button-composer']")
       ? node
       : node.querySelector(".size-token-button-composer, [class*='size-token-button-composer']");
@@ -371,13 +371,13 @@ author: win9zhx
       usedTokens: normalizedUsedTokens,
       contextWindow: normalizedContextWindow,
       remainingTokens,
-      summary: `已使用 ${roundedPercent}%`,
+      summary: `Used ${roundedPercent}%`,
       label: hasRatio
         ? `${formatTokenCount(normalizedUsedTokens)} / ${formatTokenCount(normalizedContextWindow)}`
         : `${roundedPercent}%`,
       detail: hasRatio
-        ? `已用 ${formatTokenCount(normalizedUsedTokens)} / ${formatTokenCount(normalizedContextWindow)} tokens（${roundedPercent}%），剩余 ${formatTokenCount(remainingTokens)}。`
-        : `已使用 ${roundedPercent}%。`,
+        ? `Used ${formatTokenCount(normalizedUsedTokens)} / ${formatTokenCount(normalizedContextWindow)} tokens (${roundedPercent}%), ${formatTokenCount(remainingTokens)} remaining.`
+        : `Used ${roundedPercent}%.`,
     };
   }
 
@@ -644,8 +644,8 @@ author: win9zhx
       if (!(item instanceof Element)) continue;
       const text = item.textContent?.replace(/\s+/g, " ").trim() || "";
       if (!text) continue;
-      if (!/压缩此对话的上下文|compress this conversation/i.test(text)) continue;
-      const percentMatch = /已使用\s*(\d{1,3}(?:\.\d+)?)%|used\s*(\d{1,3}(?:\.\d+)?)%/i.exec(text);
+      if (!/compress this conversation context|compress this conversation/i.test(text)) continue;
+      const percentMatch = /used\s*(\d{1,3}(?:\.\d+)?)%|used\s*(\d{1,3}(?:\.\d+)?)%/i.exec(text);
       if (!percentMatch) continue;
       const percent = firstFiniteNumber(percentMatch[1], percentMatch[2]);
       if (!Number.isFinite(percent)) continue;
@@ -703,10 +703,10 @@ author: win9zhx
     const percent = Math.max(0, Math.min(100, Number(usage?.percent || 0)));
     button.style.setProperty("--codex-context-offset", String(100 - percent));
     button.style.setProperty("--codex-context-color", contextColor(percent));
-    const summary = usage?.summary || `已使用 ${percent}%`;
-    const detail = usage?.detail || "上下文使用情况为粗略估算。";
+    const summary = usage?.summary || `Used ${percent}%`;
+    const detail = usage?.detail || "Context usage is a rough estimate.";
     button.dataset.exact = usage?.exact ? "1" : "0";
-    button.setAttribute("aria-label", `上下文使用情况：${summary}`);
+    button.setAttribute("aria-label", `Context usage: ${summary}`);
     button.setAttribute("title", `${summary}\n${detail}`);
     const label = button.querySelector(`[${FALLBACK_ATTR}='label']`);
     if (label) {
@@ -724,9 +724,9 @@ author: win9zhx
     return {
       exact: false,
       percent: estimated,
-      summary: `已使用约 ${estimated}%`,
+      summary: `Used approximately ${estimated}%`,
       label: `${formatTokenCount(inferredUsed)} / ${formatTokenCount(inferredWindow)}`,
-      detail: `已用约 ${formatTokenCount(inferredUsed)} / ${formatTokenCount(inferredWindow)} tokens（${estimated}%）。`,
+      detail: `Used approximately ${formatTokenCount(inferredUsed)} / ${formatTokenCount(inferredWindow)} tokens (${estimated}%).`,
     };
   }
 

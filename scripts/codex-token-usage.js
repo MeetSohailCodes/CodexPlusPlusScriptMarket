@@ -298,38 +298,38 @@
   function formatCacheDetails(usage) {
     const cacheTokens = usage.cachedReadTokens || usage.cachedTokens || usage.cacheReadTokens || 0;
     if (!cacheTokens) return [];
-    const details = [`缓存读 ${formatNumber(cacheTokens)}`];
+    const details = [`Cache reads ${formatNumber(cacheTokens)}`];
     const inputTokens = usage.inputTotalTokens || usage.inputTokens || 0;
     if (inputTokens) {
       const ratio = Math.min(100, Math.max(0, (cacheTokens / inputTokens) * 100));
-      details.push(`缓存命中率 ${ratio.toFixed(1)}%`);
+      details.push(`Cache hit rate ${ratio.toFixed(1)}%`);
     }
-    if (usage.cacheCreationTokens) details.push(`缓存写 ${formatNumber(usage.cacheCreationTokens)}`);
+    if (usage.cacheCreationTokens) details.push(`Cache writes ${formatNumber(usage.cacheCreationTokens)}`);
     return details;
   }
 
   function formatBadgeText(metric) {
-    if (metric?.status === "running") return "运行中 · 正在统计本次回复 token...";
+    if (metric?.status === "running") return "Running · Counting this reply's tokens...";
     const usage = metric?.usage || {};
     const requestTotal = usage.requestTotalTokens || usage.totalTokens || 0;
-    const estimatedLabel = usage.totalEstimated ? "(估算)" : "";
-    const parts = [`本轮调用合计 ${formatNumber(requestTotal)}${estimatedLabel}`];
+    const estimatedLabel = usage.totalEstimated ? "(Estimated)" : "";
+    const parts = [`Turn call total ${formatNumber(requestTotal)}${estimatedLabel}`];
     if (usageHasBreakdown(usage)) {
       parts.push(
-        `输入 ${formatNumber(usage.inputTotalTokens || usage.inputTokens)}`,
-        `输出 ${formatNumber(usage.outputTotalTokens || usage.outputTokens)}`,
+        `Input ${formatNumber(usage.inputTotalTokens || usage.inputTokens)}`,
+        `Output ${formatNumber(usage.outputTotalTokens || usage.outputTokens)}`,
         ...formatCacheDetails(usage),
       );
     } else {
-      parts.push("输入 -", "输出 -");
+      parts.push("Input -", "Output -");
     }
     if (usage.contextLimit) {
       const contextUsed = usage.contextUsed || usage.totalTokens;
       const contextPercent = usage.contextLimit ? ` (${((contextUsed / usage.contextLimit) * 100).toFixed(1)}%)` : "";
-      parts.push(`上下文 ${formatNumber(contextUsed)}/${formatNumber(usage.contextLimit)}${contextPercent}`);
+      parts.push(`Context ${formatNumber(contextUsed)}/${formatNumber(usage.contextLimit)}${contextPercent}`);
     }
-    if (metric?.callCount >= 1) parts.push(`调用 ${formatNumber(metric.callCount)} 次`);
-    parts.push(`耗时 ${Number.isFinite(metric?.elapsedMs) && metric.elapsedMs > 0 ? formatSeconds(metric.elapsedMs) : "-"}`);
+    if (metric?.callCount >= 1) parts.push(`${formatNumber(metric.callCount)} calls`);
+    parts.push(`Duration ${Number.isFinite(metric?.elapsedMs) && metric.elapsedMs > 0 ? formatSeconds(metric.elapsedMs) : "-"}`);
     return parts.join(" · ");
   }
 

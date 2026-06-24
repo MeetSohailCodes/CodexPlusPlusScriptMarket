@@ -1,5 +1,5 @@
 (() => {
-  // Codex++ 会把本文件注入 Codex 渲染页；所有读取都只能依赖页面里已经暴露的运行态信号。
+  // Codex++ will inject this file into the Codex rendering page; all reads can only rely on runtime signals already exposed in the page.
   const INSTALL_KEY = "__codexContextMeterInstalled";
   const API_KEY = "__codexContextMeter";
   const STYLE_ID = "codex-context-meter-style";
@@ -20,7 +20,7 @@
   const ACTIVE_CONVERSATION_LOOKUP_CACHE_MS = 250;
   const APP_SIGNAL_READING_CACHE_MS = 120;
   const APP_SIGNAL_IMPORT_GRACE_MS = 600;
-  // 以下限额只约束兜底扫描；主路径读 app signal / 已缓存读数，不受这些值影响。
+  // The following limits only constrain fallback scanning; the main path reads app signal / cached readings, unaffected by these values.
   const EXPENSIVE_FALLBACK_INTERVAL_MS = 2500;
   const REACT_HOST_SCAN_LIMIT = 180;
   const STATUS_TEXT_NODE_SCAN_LIMIT = 1200;
@@ -280,7 +280,7 @@
         overflow: visible;
         pointer-events: auto;
         user-select: none;
-        /* Codex/Electron 顶部可能是窗口拖拽区；不退出拖拽区时，真实鼠标 hover 会被系统层吞掉。 */
+        /* The top of Codex/Electron may be a window drag zone; if the pointer doesn't leave the drag zone, real mouse hover will be swallowed by the system layer. */
         -webkit-app-region: no-drag;
       }
 
@@ -1923,7 +1923,7 @@
     return !!(element && element.querySelector(selector));
   }
 
-  // 只把主会话内容区当作可显示区域；Codex App DOM 更新后，优先从这里重找 thread/transcript 锚点。
+  // Only treat the main conversation content area as displayable; after Codex App DOM updates, prioritize re-finding thread/transcript anchors from here.
   function hasThreadContentSurface() {
     if (!isConversationWindow()) return false;
 
@@ -1943,7 +1943,7 @@
     state.threadContentLookupAt = 0;
   }
 
-  // Pet/头像层也运行在 app://-/index.html，需要额外按 route 排除非对话窗口。
+  // The Pet/avatar layer also runs in app://-/index.html, so additional route filtering is needed to exclude non-conversation windows.
   function isConversationWindow() {
     const url = new URL(location.href);
     const route = `${url.pathname} ${url.search} ${url.hash}`.toLowerCase();
@@ -2059,7 +2059,7 @@
     return summary && typeof summary === "object" ? summary : null;
   }
 
-  // helper 通过 CDP 写入脱敏 summary；真实 token、用户 ID 和服务商地址不进入渲染页。
+  // Helper writes sanitized summary via CDP; real tokens, user IDs, and provider addresses do not enter the rendering page.
   function setProviderSummary(summary) {
     state.providerSummary = summary && typeof summary === "object" ? summary : null;
     if (state.providerSummary) {
@@ -2128,7 +2128,7 @@
     return reading;
   }
 
-  // React 私有 key 每次构建都会换后缀；按节点缓存 key 列表能避开冷启动时的大量 Reflect.ownKeys。
+  // React private keys change suffix on every build; caching the key list per node avoids the heavy Reflect.ownKeys calls during cold start.
   function getReactPrivateKeys(node) {
     if (!node || (typeof node !== "object" && typeof node !== "function")) return [];
 
@@ -2171,12 +2171,12 @@
     return keys;
   }
 
-  // 只缓存对象 key 列表，不缓存属性值；React/store 对象的值会变，key 通常稳定。
+  // Only cache the object key list, not property values; React/store object values change, but keys are usually stable.
   function getContextValueKeys(value) {
     return getFilteredReflectKeys(value, "contextValueText", VALUE_TEXT_KEY_RE, 100);
   }
 
-  // Codex 部分会话 ID 只存在于 React 写到 DOM 节点上的私有 props，普通 attribute 读不到。
+  // Some Codex conversation IDs only exist in React's private props written to DOM nodes, not readable from regular attributes.
   function getReactPropValue(node, propName) {
     if (!node) return null;
 
@@ -2220,7 +2220,7 @@
       return state.cachedActiveConversationId;
     }
 
-    // 当前会话 ID 主要挂在左侧会话列表的 current/selected/active 状态节点上。
+    // The current conversation ID is mainly attached to the sidebar conversation list's current/selected/active state nodes.
     const selectors = [
       `[aria-current="page"][data-app-action-sidebar-thread-id]`,
       `[data-app-action-sidebar-thread-active="true"][data-app-action-sidebar-thread-id]`,
@@ -2295,7 +2295,7 @@
     return false;
   }
 
-  // 只刷新会话指针，不触发“切换会话”副作用；用于侧栏隐藏或短暂缺失 active 节点的场景。
+  // Only refresh the conversation pointer without triggering the "switch conversation" side effects; used when the sidebar is hidden or the active node is temporarily missing.
   function retainConversationId(conversationId) {
     const normalizedConversationId = normalizeConversationId(conversationId);
     if (!normalizedConversationId) return false;
@@ -2319,7 +2319,7 @@
 
       activateConversationId(activeConversationId);
     } else if (hasThreadContentSurface() && state.activeConversationId) {
-      // sidebar 隐藏时 active/current 节点会消失；主会话区仍在时沿用最后确认的会话 ID。
+      // When the sidebar is hidden, active/current nodes disappear; when the main conversation area is still present, use the last confirmed conversation ID.
       retainConversationId(state.activeConversationId);
     } else if (hasThreadContentSurface() && state.lastReading && state.lastReading.conversationId) {
       retainConversationId(state.lastReading.conversationId);
@@ -2361,7 +2361,7 @@
     return null;
   }
 
-  // /status 输出格式的文本锚点；如果上游改了 Context 行文案，优先同步这里。
+  // Text anchors for /status output format; if upstream changes the Context line wording, sync here first.
   function parseStatusContextText(text, source) {
     if (!text || !/\bContext\s*:/i.test(text)) return null;
 
@@ -2516,7 +2516,7 @@
     return fields.find((field) => field.relevant && pattern.test(field.key));
   }
 
-  // 面向未知 payload 的最后一层结构化解析：只根据字段路径语义配对数值，避免绑定单一接口形状。
+  // Last-resort structured parsing for unknown payloads: pair values based on field path semantics only, avoiding binding to a single interface shape.
   function parseStructuredValue(value, source) {
     const fields = [];
     collectNumericFields(value, "", 8, new WeakSet(), fields);
@@ -2644,7 +2644,7 @@
     ), conversationId);
   }
 
-  // fetch / websocket / postMessage 捕获到的对象形状不一致，这里统一收敛到 reading 并过滤非当前会话。
+  // Objects captured by fetch / websocket / postMessage have inconsistent shapes; unify them into readings here and filter out non-current conversations.
   function inspectCandidateValue(value, source, ownerConversationId) {
     if (!value || typeof value !== "object") return null;
 
@@ -2698,7 +2698,7 @@
     return null;
   }
 
-  // 反向遍历 React / window 状态树时，Map key 或父对象常常比叶子值更像会话归属来源。
+  // When traversing React / window state trees in reverse, Map keys or parent objects are often more likely conversation ownership sources than leaf values.
   function findStatusContextUsageObject(value, depth, seen, activeConversationId, ownerConversationId) {
     if (!value || typeof value !== "object" || depth < 0) return null;
     if (seen.has(value)) return null;
@@ -2829,7 +2829,7 @@
     return null;
   }
 
-  // React 私有字段是从界面节点回溯运行态状态的桥；升级后若读不到值，优先检查 __react* 键。
+  // React private fields are the bridge from UI nodes back to runtime state; if values are unreadable after an upgrade, prioritize checking __react* keys.
   function scanStatusReactContextUsage(activeConversationId) {
     const nodes = [
       document.getElementById("root"),
@@ -2871,7 +2871,7 @@
     );
   }
 
-  // app signal scope 没有稳定全局入口，只能从 React fiber 链里按结构特征反查。
+  // App signal scope has no stable global entry point; it can only be reverse-looked-up from React fiber chains by structural characteristics.
   function findAppSignalScopeInValue(value, depth, seen) {
     if (!value || typeof value !== "object" || depth < 0) return null;
     if (seen.has(value)) return null;
@@ -2929,7 +2929,7 @@
     if (now - state.appSignalLastLookupAt < 2000) return null;
     state.appSignalLastLookupAt = now;
 
-    // app signal scope 挂在 React 树里；只扫稳定锚点，避免初始化时遍历整页 DOM。
+    // App signal scope is attached to the React tree; only scan stable anchors to avoid traversing the entire page DOM during initialization.
     const root = document.getElementById("root");
     const current = document.querySelector(`[aria-current="page"]`);
     const activeThread = document.querySelector(`[data-app-action-sidebar-thread-active="true"]`);
@@ -2968,7 +2968,7 @@
     return null;
   }
 
-  // hashed asset 文件名会随版本变化；先从已加载资源定位，fallback 只保留当前版本的相对路径。
+  // Hashed asset filenames change with versions; first locate from loaded resources, fallback keeps only the current version relative path.
   function findLoadedAssetUrl(fragment, fallbackPath) {
     const selectors = [
       `script[src*="${fragment}"]`,
@@ -2994,7 +2994,7 @@
     return new URL(fallbackPath, location.href).href;
   }
 
-  // 优先读取 Status 使用的 app signal；bundle hash 或导出名变化时，先更新这两个资产入口。
+  // Prioritize reading the app signal used by Status; when bundle hash or export names change, update these two asset entries first.
   function ensureAppSignalModules() {
     if (state.appSignalModules) return state.appSignalModules;
     if (state.appSignalModulesPromise) return null;
@@ -3026,7 +3026,7 @@
     return null;
   }
 
-  // setting-storage 的 rt helper 会解开嵌套 signal；缺失时退回 scope.get 的两段读取。
+  // The rt helper from setting-storage will unwrap nested signals; when missing, fall back to a two-step scope.get read.
   function readSignalValue(scope, selector, argument) {
     if (!scope || !selector) return null;
 
@@ -3079,7 +3079,7 @@
       normalizeConversationId(scope.value && scope.value.conversationId);
     if (!conversationId) return null;
 
-    // 当前版本里 appServerSignals.B 对应 latestTokenUsageInfo；上游重排导出时需要重新定位。
+    // In the current version, appServerSignals.B corresponds to latestTokenUsageInfo; re-locate when upstream rearranges exports.
     const latestTokenUsageSelector = modules.appServerSignals.B;
     const tokenUsage = readSignalValue(scope, latestTokenUsageSelector, conversationId);
     const reading = parseStatusContextUsageObject(tokenUsage, "app-signal", conversationId);
@@ -3101,7 +3101,7 @@
     );
   }
 
-  // 流式响应可能是 JSONL，也可能是一整段 JSON；两种都按同一套 reading 规则落库。
+  // Streaming responses may be JSONL or a single JSON block; both are processed using the same reading rules.
   function parsePayloadText(text, source, ownerConversationId) {
     const clipped = String(text || "").slice(0, MAX_CAPTURE_TEXT_LENGTH);
     const textReading = parseTextForReading(clipped, source);
@@ -3136,7 +3136,7 @@
     }
   }
 
-  // 捕获层会先缓存非当前会话读数，只有会话匹配时才推动当前 UI 刷新。
+  // The capture layer caches non-current conversation readings first; only when the conversation matches does it push a current UI refresh.
   function acceptReading(reading) {
     if (!reading) return;
 
@@ -3180,7 +3180,7 @@
     return captureState.NativeWebSocket || window.WebSocket;
   }
 
-  // fetch 捕获只 clone 小体积文本响应，不消费原 response，避免影响 Codex 自己的请求链。
+  // The fetch capture only clones small text responses, not consuming the original response, to avoid affecting Codex own request chain.
   function installFetchCapture() {
     const captureState = getCaptureState();
     if (captureState.fetchVersion === SCRIPT_VERSION || typeof window.fetch !== "function") return;
@@ -3221,7 +3221,7 @@
     window.__codexContextMeterFetchPatched = true;
   }
 
-  // WebSocket 构造器需要保留原型和 readyState 常量，减少对页面侧类型判断的影响。
+  // The WebSocket constructor needs to preserve the prototype and readyState constants to minimize impact on page-side type checks.
   function installWebSocketCapture() {
     const captureState = getCaptureState();
     if (captureState.webSocketVersion === SCRIPT_VERSION || typeof window.WebSocket !== "function") return;
@@ -3268,7 +3268,7 @@
     window.__codexContextMeterWebSocketPatched = true;
   }
 
-  // postMessage 监听器每次重装前先移除旧实例，支持 Codex++ 反复重新加载用户脚本。
+  // The postMessage listener removes the old instance before each re-install, supporting Codex++ repeatedly reloading user scripts.
   function installPostMessageCapture() {
     const captureState = getCaptureState();
     if (captureState.messageListener) {
@@ -3331,7 +3331,7 @@
     return !!element.closest(MESSAGE_MUTATION_SELECTOR);
   }
 
-  // 兜底读取已渲染的 /status 输出；排除会话正文，避免把用户消息里的 Context 行当成状态。
+  // Fallback reading of rendered /status output; exclude conversation body to avoid mistaking Context lines in user messages as status.
   function collectStatusCommandText() {
     const chunks = [];
     const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_ELEMENT);
@@ -3464,7 +3464,7 @@
     }
   }
 
-  // window 全局对象很大，先缓存候选 key；只有主路径失败时才读取这些值。
+  // The window global object is large, so candidate keys are cached first; these values are only read when the main path fails.
   function scanLikelyWindowState() {
     const parts = [];
     const seen = new WeakSet();
@@ -3489,7 +3489,7 @@
     return parts.join("\n").slice(0, MAX_TEXT_LENGTH);
   }
 
-  // React 兜底只检查可能承载线程/消息状态的宿主节点，避免遍历全部 body 元素。
+  // React fallback only checks host nodes that may carry thread/message state, avoiding traversal of all body elements.
   function scanReactProps() {
     const parts = [];
     const seen = new WeakSet();
@@ -3514,7 +3514,7 @@
     return parts.join("\n").slice(0, MAX_TEXT_LENGTH);
   }
 
-  // 这里直接找结构化 usage 对象，比把 window 状态拼成文本再正则解析更便宜。
+  // Directly searching for structured usage objects here is cheaper than concatenating window state into text and regex-parsing it.
   function scanWindowForContextUsage(activeConversationId) {
     const seen = new WeakSet();
     const now = Date.now();
@@ -3540,7 +3540,7 @@
     return null;
   }
 
-  // 读取顺序按稳定性排列：app signal > React 状态 > window 缓存 > /status 文本 > storage/DOM 兜底。
+  // Read order ranked by stability: app signal > React state > window cache > /status text > storage/DOM fallback.
   function detectReading() {
     state.scanGeneration += 1;
     const activeConversationId = updateActiveConversationId();
@@ -3569,7 +3569,7 @@
     if (!activeChangedSinceScan && !inSwitchRetryWindow && now - state.lastScanAt < SLOW_SCAN_INTERVAL_MS) {
       return null;
     }
-    // 会话切换初期允许快速兜底；同一会话内的昂贵扫描按窗口限频。
+    // Early in a conversation switch, fast fallbacks are allowed; expensive scans within the same conversation are rate-limited by window.
     const canRunExpensiveFallback =
       activeChangedSinceScan ||
       !conversationIdsMatch(activeConversationId, state.expensiveFallbackConversationId) ||
@@ -3604,7 +3604,7 @@
       state.expensiveFallbackScannedAt = now;
       state.expensiveFallbackConversationId = activeConversationId;
 
-      // 以下 fallback 从“结构化且便宜”逐步降级到“文本化且昂贵”，顺序不要随意调换。
+      // The following fallbacks degrade step by step from "structured and cheap" to "textual and expensive"; do not reorder arbitrarily.
       const windowReading = scanWindowForContextUsage(activeConversationId);
       if (windowReading) {
         state.switchRetryUntil = 0;
@@ -3776,7 +3776,7 @@
     }, delay);
   }
 
-  // 提前捕获侧栏会话切换，避免 DOM/状态更新滞后时短暂沿用旧会话读数。
+  // Capture sidebar conversation switches early to avoid briefly retaining old conversation readings when DOM/state updates lag.
   function handlePotentialNavigation(event) {
     const target = event.target && event.target.closest
       ? event.target.closest("[data-app-action-sidebar-thread-id]")
@@ -3825,7 +3825,7 @@
     state.observer.observe(document.documentElement, {
       attributes: true,
       attributeFilter: [
-        // 会话切换只依赖侧栏 active/current/id 相关属性；Codex 改名时同步这组属性。
+        // Conversation switching only depends on sidebar active/current/id related attributes; sync this set of attributes when Codex renames them.
         "aria-current",
         "aria-selected",
         "data-app-action-sidebar-thread-active",

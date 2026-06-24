@@ -5,7 +5,7 @@
     {
       "id": "codex-context-ring-restore",
       "name": "Codex Context Ring Restore",
-      "description": "还原官方圆环上下文体验",
+      "description": "Restore the official context ring experience",
       "version": "0.1.2",
       "author": "win9zhx",
       "tags": [
@@ -22,7 +22,7 @@
     {
       "id": "codex-context-used-meter",
       "name": "Codex Context Used Meter",
-      "description": "显示上下文用量",
+      "description": "Display context usage",
       "version": "33",
       "author": "Minghou-Lei",
       "tags": [
@@ -38,7 +38,7 @@
     {
       "id": "hide-usage-alert",
       "name": "Hide Usage Alert",
-      "description": "隐藏额度提醒",
+      "description": "Hide quota alerts",
       "version": "0.1.2",
       "author": "Ghibli1024",
       "tags": [
@@ -54,7 +54,7 @@
     {
       "id": "codex-token-usage",
       "name": "Codex Token Usage",
-      "description": "显示token消耗统计",
+      "description": "Display token consumption statistics",
       "version": "0.1.7",
       "author": "Albert_Luo",
       "tags": [
@@ -71,7 +71,7 @@
     {
       "id": "codex-daily-token-usage",
       "name": "Codex Daily Token Usage",
-      "description": "每日 Token 统计，近 5 日滚动存储，自动复用已有采集，支持 Model 价格、成本估算、趋势明细和分享图",
+      "description": "Daily token usage statistics with 5-day rolling storage, auto-reuse existing collection, supports model pricing, cost estimation, trend details, and share images",
       "version": "1.4.3",
       "author": "kts-kris",
       "tags": [
@@ -89,7 +89,7 @@
     {
       "id": "codex-list-pagebuster",
       "name": "Codex List Pagebuster",
-      "description": "补强会话列表",
+      "description": "Enhance session list",
       "version": "0.1.1",
       "author": "puppnn",
       "tags": [
@@ -105,8 +105,8 @@
     },
     {
       "id": "codex-zhcn-translate",
-      "name": "Codex简体中文汉化",
-      "description": "全界面简体汉化补丁",
+      "name": "Codex Simplified Chinese Localization",
+      "description": "Full UI Simplified Chinese localization patch",
       "version": "1.0",
       "author": "hL091015",
       "tags": [

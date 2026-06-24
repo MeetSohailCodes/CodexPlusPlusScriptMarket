@@ -11,7 +11,7 @@
   const SUPPLEMENT_SELECTOR = "[data-clpb-history-section]";
   const MANAGED_ROW_SELECTOR = "[data-clpb-managed-row]";
   const PROJECT_SUPPLEMENT_ITEM_SELECTOR = "[data-clpb-project-supplemental-item]";
-  const EXPAND_TEXT = /^(?:\u5c55\u5f00\u663e\u793a|\u663e\u793a\u66f4\u591a|Show more|Show all)$/i;
+  const EXPAND_TEXT = /^(?:expand to show|show more|Show more|Show all)$/i;
   const KEYWORDS = /(?:thread|threads|session|sessions|history|recent|conversation|project)/i;
   const LIMIT_KEYS = ["limit", "pageSize", "page_size", "first", "take", "perPage", "per_page", "count", "max", "size", "n"];
   const ARCHIVED_IDS_KEY = "__codexListPagebusterArchivedIds";

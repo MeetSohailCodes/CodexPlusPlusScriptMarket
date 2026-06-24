@@ -2,7 +2,7 @@
 // @name         Codex Daily Token Usage
 // @namespace    codex-plus-plus
 // @version      1.4.3
-// @description  每日 Token 统计，近 5 日滚动存储，优先复用已有采集，必要时内置采集，支持 Model 价格、成本估算、日期切换、5 日趋势与分享图。
+// @description  Daily Token statistics with 5-day rolling storage, prefers reusing existing capture, falls back to built-in capture, supports Model pricing, cost estimation, date navigation, 5-day trend and share image.
 // @match        app://-/*
 // @run-at       document-start
 // ==/UserScript==
@@ -35,7 +35,7 @@
     try {
       previous.destroy();
     } catch {
-      // 旧实例清理失败不应阻止新实例加载。
+      // Old instance cleanup failure should not prevent new instance from loading.
     }
   }
 
@@ -373,7 +373,7 @@
         return parsed;
       }
     } catch {
-      // 损坏或不可访问的本地数据按空状态处理。
+      // Corrupted or inaccessible local data is treated as empty state.
     }
     return createEmptyState();
   }
@@ -427,7 +427,7 @@
         return { version: 1, currency: "USD", models };
       }
     } catch {
-      // 价格配置损坏时回到空配置，避免影响主统计。
+      // Fall back to empty config when price config is corrupted, to avoid affecting main statistics.
     }
     return createEmptyPriceConfig();
   }
@@ -754,12 +754,12 @@
   }
 
   function formatExact(value) {
-    return new Intl.NumberFormat("zh-CN").format(toCount(value));
+    return new Intl.NumberFormat("en-US").format(toCount(value));
   }
 
   function formatTime(timestamp) {
-    if (!timestamp) return "暂无";
-    return new Intl.DateTimeFormat("zh-CN", {
+    if (!timestamp) return "N/A";
+    return new Intl.DateTimeFormat("en-US", {
       hour: "2-digit",
       minute: "2-digit",
       second: "2-digit",
@@ -770,7 +770,7 @@
   function formatDisplayDate(dateKey) {
     const date = parseDateKey(dateKey);
     if (!date) return dateKey;
-    return new Intl.DateTimeFormat("zh-CN", {
+    return new Intl.DateTimeFormat("en-US", {
       year: "numeric",
       month: "long",
       day: "numeric",
@@ -847,12 +847,12 @@
 
     context.fillStyle = "#ffffff";
     context.font = '650 25px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-    context.fillText("近 5 日 Token 趋势", x + 30, y + 45);
+    context.fillText("Last 5 Days Token Trend", x + 30, y + 45);
 
     context.textAlign = "right";
     context.fillStyle = "rgba(226, 232, 255, 0.58)";
     context.font = '500 20px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-    context.fillText(`峰值 ${formatCompact(trend.maxTotal)}`, x + width - 30, y + 45);
+    context.fillText(`Peak ${formatCompact(trend.maxTotal)}`, x + width - 30, y + 45);
     context.textAlign = "left";
 
     const chart = { x: x + 34, y: y + 62, width: width - 68, height: 88 };
@@ -920,7 +920,7 @@
     canvas.width = 1200;
     canvas.height = 900;
     const context = canvas.getContext("2d");
-    if (!context) throw new Error("当前环境不支持 Canvas 2D");
+    if (!context) throw new Error("Current environment does not support Canvas 2D");
 
     const background = context.createLinearGradient(0, 0, 1200, 900);
     background.addColorStop(0, "#070A18");
@@ -966,7 +966,7 @@
 
     context.fillStyle = "rgba(226, 232, 255, 0.66)";
     context.font = '600 27px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-    context.fillText("当日累计 TOKEN", 72, 176);
+    context.fillText("Daily Accumulated TOKEN", 72, 176);
 
     const totalText = formatExact(model.total);
     const totalFontSize = totalText.length > 12 ? 82 : totalText.length > 9 ? 98 : 116;
@@ -980,11 +980,11 @@
 
     context.fillStyle = "rgba(226, 232, 255, 0.48)";
     context.font = '500 21px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-    context.fillText(`${formatExact(model.turns)} 个 turn  ·  ${formatExact(model.calls)} 次请求`, 73, 350);
+    context.fillText(`${formatExact(model.turns)} turns  ·  ${formatExact(model.calls)} requests`, 73, 350);
     context.textAlign = "right";
     context.fillStyle = "rgba(114, 195, 255, 0.78)";
     context.font = '650 22px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-    context.fillText(`估算成本 ${formatCost(model.cost)}`, 1129, 350);
+    context.fillText(`Estimated Cost ${formatCost(model.cost)}`, 1129, 350);
     context.textAlign = "left";
 
     const cardWidth = 250;
@@ -994,7 +994,7 @@
       x: 70,
       y: cardY,
       width: cardWidth,
-      label: "输入 Token",
+      label: "Input Token",
       value: formatCompact(model.input),
       accent: "#4FB6FF",
     });
@@ -1002,7 +1002,7 @@
       x: 70 + cardWidth + gap,
       y: cardY,
       width: cardWidth,
-      label: "输出 Token",
+      label: "Output Token",
       value: formatCompact(model.output),
       accent: "#9D7CFF",
     });
@@ -1010,7 +1010,7 @@
       x: 70 + (cardWidth + gap) * 2,
       y: cardY,
       width: cardWidth,
-      label: "缓存输入",
+      label: "Cached Input",
       value: formatCompact(model.cached),
       accent: "#4EE4B1",
     });
@@ -1018,7 +1018,7 @@
       x: 70 + (cardWidth + gap) * 3,
       y: cardY,
       width: cardWidth,
-      label: "推理 Token",
+      label: "Reasoning Token",
       value: formatCompact(model.reasoning),
       accent: "#FFB35A",
     });
@@ -1028,10 +1028,10 @@
     context.fillStyle = "rgba(226, 232, 255, 0.46)";
     context.font = '500 19px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
     const modelText = model.models.length
-      ? `主力 Model：${model.models.map((item) => item.model).join(" / ")}`
-      : "Model：暂无可识别数据";
+      ? `Primary Model: ${model.models.map((item) => item.model).join(" / ")}`
+      : "Model: No Recognizable Data";
     context.fillText(modelText.slice(0, 72), 72, 809);
-    context.fillText("数据仅来自本机 Codex++，成本为本地配置价格估算，不包含会话内容", 72, 833);
+    context.fillText("Data only from local Codex++, cost estimated from local price config, does not include conversation content", 72, 833);
     context.textAlign = "right";
     context.fillStyle = "rgba(114, 195, 255, 0.72)";
     context.font = '650 19px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
@@ -1045,7 +1045,7 @@
     return new Promise((resolve, reject) => {
       canvas.toBlob((blob) => {
         if (blob) resolve(blob);
-        else reject(new Error("分享图片生成失败"));
+        else reject(new Error("Share image generation failed"));
       }, "image/png");
     });
   }
@@ -1058,7 +1058,7 @@
     const clipboard = window.navigator?.clipboard;
     const ClipboardItemClass = window.ClipboardItem;
     if (!clipboard?.write || typeof ClipboardItemClass !== "function") {
-      throw new Error("当前环境不支持复制图片到剪贴板");
+      throw new Error("Current environment does not support copying images to clipboard");
     }
 
     const blobPromise = createShareBlob(dateKey);
@@ -1296,7 +1296,7 @@
         try {
           processModelPayload(event.detail);
         } catch {
-          // 不影响 Codex 自身消息投递。
+          // Does not affect Codex's own message delivery.
         }
       },
       true
@@ -2083,84 +2083,84 @@
     root = document.createElement("div");
     root.id = ROOT_ID;
     root.innerHTML = `
-      <button class="codex-daily-trigger" type="button" aria-expanded="false" aria-label="查看今日 Token 用量">
+      <button class="codex-daily-trigger" type="button" aria-expanded="false" aria-label="View today's Token usage">
         <span class="codex-daily-sigma" aria-hidden="true">Σ</span>
-        <span>今日</span>
+        <span>Today</span>
         <span class="codex-daily-total">0</span>
       </button>
     `;
 
     panel = document.createElement("section");
     panel.id = PANEL_ID;
-    panel.setAttribute("aria-label", "Token 用量明细");
+    panel.setAttribute("aria-label", "Token Usage Details");
     panel.innerHTML = `
         <div class="codex-daily-heading">
-          <span class="codex-daily-title">Token 用量</span>
+          <span class="codex-daily-title">Token Usage</span>
           <span class="codex-daily-head-actions">
-            <button class="codex-daily-price-toggle" type="button" data-action="toggle-prices" aria-expanded="false">价格</button>
+            <button class="codex-daily-price-toggle" type="button" data-action="toggle-prices" aria-expanded="false">Prices</button>
             <span class="codex-daily-date-nav">
-              <button class="codex-daily-date-button" type="button" data-action="previous-day" aria-label="查看前一天">‹</button>
-              <input class="codex-daily-date-input" type="date" aria-label="选择统计日期">
-              <button class="codex-daily-date-button" type="button" data-action="next-day" aria-label="查看后一天">›</button>
+              <button class="codex-daily-date-button" type="button" data-action="previous-day" aria-label="View previous day">‹</button>
+              <input class="codex-daily-date-input" type="date" aria-label="Select statistics date">
+              <button class="codex-daily-date-button" type="button" data-action="next-day" aria-label="View next day">›</button>
             </span>
           </span>
         </div>
         <div class="codex-daily-summary">
           <div class="codex-daily-total-block">
-            <div class="codex-daily-total-label">累计 Token</div>
+            <div class="codex-daily-total-label">Total Tokens</div>
             <div class="codex-daily-hero">0</div>
           </div>
           <div class="codex-daily-cost">
-            <span class="codex-daily-cost-label">估算金额</span>
+            <span class="codex-daily-cost-label">Estimated Cost</span>
             <span class="codex-daily-cost-value" data-field="cost">$0.0000</span>
           </div>
         </div>
         <div class="codex-daily-grid">
-          <span class="codex-daily-label">输入 Token</span><span class="codex-daily-value" data-field="input">0</span>
-          <span class="codex-daily-label">输出 Token</span><span class="codex-daily-value" data-field="output">0</span>
-          <span class="codex-daily-label">缓存输入</span><span class="codex-daily-value" data-field="cached">0</span>
-          <span class="codex-daily-label">推理 Token</span><span class="codex-daily-value" data-field="reasoning">0</span>
-          <span class="codex-daily-label">请求次数</span><span class="codex-daily-value" data-field="calls">0</span>
-          <span class="codex-daily-label">最近更新</span><span class="codex-daily-value" data-field="updatedAt">暂无</span>
+          <span class="codex-daily-label">Input Token</span><span class="codex-daily-value" data-field="input">0</span>
+          <span class="codex-daily-label">Output Token</span><span class="codex-daily-value" data-field="output">0</span>
+          <span class="codex-daily-label">Cached Input</span><span class="codex-daily-value" data-field="cached">0</span>
+          <span class="codex-daily-label">Reasoning Token</span><span class="codex-daily-value" data-field="reasoning">0</span>
+          <span class="codex-daily-label">Request Count</span><span class="codex-daily-value" data-field="calls">0</span>
+          <span class="codex-daily-label">Last Updated</span><span class="codex-daily-value" data-field="updatedAt">N/A</span>
         </div>
         <div class="codex-daily-trend">
           <div class="codex-daily-trend-head">
-            <span class="codex-daily-trend-title">近 5 日趋势</span>
-            <span class="codex-daily-trend-peak" data-field="trendPeak">峰值 0</span>
+            <span class="codex-daily-trend-title">Last 5 Days Trend</span>
+            <span class="codex-daily-trend-peak" data-field="trendPeak">Peak 0</span>
           </div>
-          <svg class="codex-daily-trend-svg" viewBox="0 0 300 82" role="img" aria-label="近 5 日 Token 趋势"></svg>
+          <svg class="codex-daily-trend-svg" viewBox="0 0 300 82" role="img" aria-label="Last 5 Days Token Trend"></svg>
           <div class="codex-daily-trend-labels"></div>
           <div class="codex-daily-trend-tooltip" hidden></div>
         </div>
         <div class="codex-daily-models">
           <div class="codex-daily-section-head">
-            <span class="codex-daily-section-title">按 Model 分布</span>
-            <span class="codex-daily-section-meta" data-field="modelMeta">暂无定价</span>
+            <span class="codex-daily-section-title">Distribution by Model</span>
+            <span class="codex-daily-section-meta" data-field="modelMeta">No pricing</span>
           </div>
           <div class="codex-daily-model-list"></div>
         </div>
         <div class="codex-daily-price-panel" hidden>
           <div class="codex-daily-section-head">
-            <span class="codex-daily-section-title">Model 价格设置</span>
+            <span class="codex-daily-section-title">Model Price Settings</span>
             <span class="codex-daily-section-meta">USD / 1M tokens</span>
           </div>
-          <div class="codex-daily-price-help">缓存输入留空按输入价计算；推理 Token 留空按输出价计算。价格只用于本地估算，不代表官方账单。</div>
+          <div class="codex-daily-price-help">Leave cached input blank to use input price; leave reasoning Token blank to use output price. Prices are only for local estimation, not official billing.</div>
           <div class="codex-daily-price-add">
-            <input class="codex-daily-price-model-input" type="text" placeholder="添加 Model，例如 gpt-5.5" aria-label="添加 Model 名称">
-            <button class="codex-daily-price-add-button" type="button" data-action="add-price-model">添加</button>
+            <input class="codex-daily-price-model-input" type="text" placeholder="Add model, e.g. gpt-5.5" aria-label="Add model name">
+            <button class="codex-daily-price-add-button" type="button" data-action="add-price-model">Add</button>
           </div>
           <div class="codex-daily-price-list"></div>
         </div>
         <div class="codex-daily-foot">
           <span class="codex-daily-status-wrap">
             <span class="codex-daily-status" aria-hidden="true"></span>
-            <span class="codex-daily-status-text">等待数据源</span>
+            <span class="codex-daily-status-text">Waiting for data source</span>
           </span>
-          <button class="codex-daily-share" type="button" data-state="idle" aria-label="复制当前日期的 Token 分享图片">
+          <button class="codex-daily-share" type="button" data-state="idle" aria-label="Copy Token share image for current date">
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
               <path d="M10 13V3m0 0L6.5 6.5M10 3l3.5 3.5M4 10.5v4A1.5 1.5 0 0 0 5.5 16h9a1.5 1.5 0 0 0 1.5-1.5v-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            <span>分享</span>
+            <span>Share</span>
           </button>
         </div>
     `;
@@ -2266,7 +2266,7 @@
     const list = panel.querySelector(".codex-daily-model-list");
     const meta = panel.querySelector('[data-field="modelMeta"]');
     if (meta) {
-      const pricedText = snapshot.pricedModels > 0 ? `${snapshot.pricedModels} 个 Model 已定价` : "暂无定价";
+      const pricedText = snapshot.pricedModels > 0 ? `${snapshot.pricedModels} models priced` : "No pricing";
       meta.textContent = `${formatCost(snapshot.cost)} · ${pricedText}`;
     }
     if (!list) return;
@@ -2281,7 +2281,7 @@
         const percent = Math.max(4, Math.min(100, (toCount(item.total) / maxTotal) * 100));
         row.innerHTML = `
           <span class="codex-daily-model-name" title="${escapeHtml(item.model)}">${escapeHtml(item.model)}</span>
-          <span class="codex-daily-model-cost">${item.priced ? formatCost(item.cost) : "未定价"}</span>
+          <span class="codex-daily-model-cost">${item.priced ? formatCost(item.cost) : "Not priced"}</span>
           <span class="codex-daily-model-bar" title="${formatExact(item.total)} Token">
             <span class="codex-daily-model-fill" style="width: ${percent.toFixed(1)}%"></span>
           </span>
@@ -2299,7 +2299,7 @@
     if (!models.length) {
       const empty = document.createElement("div");
       empty.className = "codex-daily-price-help";
-      empty.textContent = "还没有识别到 Model。可以手动添加 Model 名称后配置价格。";
+      empty.textContent = "No models identified yet. You can manually add a model name and configure prices.";
       list.replaceChildren(empty);
       return;
     }
@@ -2310,12 +2310,12 @@
         row.className = "codex-daily-price-row";
         row.innerHTML = `
           <span class="codex-daily-price-name" title="${escapeHtml(model)}">${escapeHtml(model)}</span>
-          <button class="codex-daily-price-clear" type="button" data-action="clear-price-model" data-model="${escapeAttribute(model)}">清除</button>
+          <button class="codex-daily-price-clear" type="button" data-action="clear-price-model" data-model="${escapeAttribute(model)}">Clear</button>
           <div class="codex-daily-price-grid">
-            ${priceInputHtml(model, "input", "输入", entry.input)}
-            ${priceInputHtml(model, "cachedInput", "缓存", entry.cachedInput)}
-            ${priceInputHtml(model, "output", "输出", entry.output)}
-            ${priceInputHtml(model, "reasoning", "推理", entry.reasoning)}
+            ${priceInputHtml(model, "input", "Input", entry.input)}
+            ${priceInputHtml(model, "cachedInput", "Cached", entry.cachedInput)}
+            ${priceInputHtml(model, "output", "Output", entry.output)}
+            ${priceInputHtml(model, "reasoning", "Reasoning", entry.reasoning)}
           </div>
         `;
         return row;
@@ -2359,23 +2359,23 @@
     showPanel();
     button.disabled = true;
     button.dataset.state = "loading";
-    label.textContent = "生成中";
+    label.textContent = "Generating";
 
     if (shareFeedbackTimer) window.clearTimeout(shareFeedbackTimer);
     try {
       await copyShareImage(selectedDateKey);
       button.dataset.state = "success";
-      label.textContent = "已复制";
+      label.textContent = "Copied";
     } catch (error) {
       button.dataset.state = "error";
-      label.textContent = "复制失败";
+      label.textContent = "Copy failed";
       console.warn("[codex-daily-token-usage] share failed", error);
     } finally {
       button.disabled = false;
       shareFeedbackTimer = window.setTimeout(() => {
         if (!button.isConnected) return;
         button.dataset.state = "idle";
-        label.textContent = "分享";
+        label.textContent = "Share";
       }, 2200);
     }
   }
@@ -2472,27 +2472,27 @@
 
   function sourceStatusText(snapshot) {
     if (sourceMode === "external") {
-      return `${snapshot.turns} 个 turn · 复用 Codex Token Usage`;
+      return `${snapshot.turns} turns · Reusing Codex Token Usage`;
     }
     if (sourceMode === "standalone") {
-      return `${snapshot.turns} 个 turn · 本机累计 · 独立采集`;
+      return `${snapshot.turns} turns · Local accumulation · Standalone capture`;
     }
-    return externalSourceAvailable() ? "等待 Codex Token Usage 数据" : "等待数据源，必要时自动采集";
+    return externalSourceAvailable() ? "Waiting for Codex Token Usage data" : "Waiting for data source, will auto-capture when needed";
   }
 
   function trendTooltipHtml(point) {
     return `
       <div class="codex-daily-trend-tooltip-date">${escapeHtml(formatDisplayDate(point.dateKey))}</div>
       <div class="codex-daily-trend-tooltip-row">
-        <span>Token 总量</span>
+        <span>Total Tokens</span>
         <strong>${formatExact(point.total)}</strong>
       </div>
       <div class="codex-daily-trend-tooltip-row">
-        <span>请求次数</span>
+        <span>Request Count</span>
         <strong>${formatExact(point.calls)}</strong>
       </div>
       <div class="codex-daily-trend-tooltip-row">
-        <span>预估金额</span>
+        <span>Estimated Cost</span>
         <strong>${formatCost(point.cost)}</strong>
       </div>
     `;
@@ -2530,7 +2530,7 @@
     const labels = panel.querySelector(".codex-daily-trend-labels");
     const peak = panel.querySelector('[data-field="trendPeak"]');
     hideTrendTooltip();
-    if (peak) peak.textContent = `峰值 ${formatCompact(trend?.maxTotal || 0)}`;
+    if (peak) peak.textContent = `Peak ${formatCompact(trend?.maxTotal || 0)}`;
 
     const points = trendPoints(trend, 300, 82, 8);
     const line = trendPath(points, true);
@@ -2558,7 +2558,7 @@
         ${points
           .map(
             (point, index) => `
-              <circle class="codex-daily-trend-point" data-index="${index}" tabindex="0" aria-label="${escapeAttribute(`${point.dateKey}，Token 总量 ${formatExact(point.total)}，请求次数 ${formatExact(point.calls)}，预估金额 ${formatCost(point.cost)}`)}" cx="${point.x.toFixed(1)}" cy="${point.y.toFixed(1)}" r="${point.active ? "4.2" : "3.1"}" fill="var(--color-token-background, #fff)" stroke="url(#codex-daily-trend-line-gradient)" stroke-width="2"/>
+              <circle class="codex-daily-trend-point" data-index="${index}" tabindex="0" aria-label="${escapeAttribute(`${point.dateKey}, Total Tokens ${formatExact(point.total)}, Request Count ${formatExact(point.calls)}, Estimated Cost ${formatCost(point.cost)}`)}" cx="${point.x.toFixed(1)}" cy="${point.y.toFixed(1)}" r="${point.active ? "4.2" : "3.1"}" fill="var(--color-token-background, #fff)" stroke="url(#codex-daily-trend-line-gradient)" stroke-width="2"/>
             `
           )
           .join("")}
@@ -2599,7 +2599,7 @@
     panel?.classList.toggle("is-connected", connected);
     root.querySelector(".codex-daily-total").textContent = formatCompact(todaySnapshot.total);
     panel.querySelector(".codex-daily-title").textContent =
-      selectedDateKey === todayKey ? "今日 Token 用量" : "Token 用量";
+      selectedDateKey === todayKey ? "Today's Token Usage" : "Token Usage";
     panel.querySelector(".codex-daily-hero").textContent = formatExact(snapshot.total);
     panel.querySelector('[data-field="cost"]').textContent = formatCost(snapshot.cost);
     panel.querySelector('[data-field="input"]').textContent = formatExact(snapshot.input);
@@ -2689,7 +2689,7 @@
         localStorage.removeItem(STORAGE_KEY);
         localStorage.removeItem(PRICE_STORAGE_KEY);
       } catch {
-        // localStorage 不可访问时忽略。
+        // localStorage is not accessible, ignoring.
       }
     }
     if (window[API_KEY] === api) delete window[API_KEY];
